@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shifa Flow AI — منصة الرعاية الصحية الذكية</title>
+  <style>
+    :root {
+      --bg: #EBF4FC;
+      --sidebar: #FFFFFF;
+      --active-nav: #DCEEFF;
+      --card: #FFFFFF;
+      --soft: #F2F8FE;
+      --primary: #0F5C9E;
+      --blue-deep: #0B467A;
+      --blue-royal: #1976D2;
+      --blue-sky: #2589BD;
+      --blue-ice: #3A9AD9;
+      --blue-indigo: #28529A;
+      --text: #0F273D;
+      --muted: #55738E;
+      --border: #D0E3F5;
+      --input: #F7FBFF;
+      --danger-bg: #FDECEC;
+      --danger-fg: #A61B2B;
+    }
+
+    body.dark {
+      --bg: #0B1622;
+      --sidebar: #102030;
+      --active-nav: #193A58;
+      --card: #122436;
+      --soft: #182E44;
+      --primary: #58B4FF;
+      --blue-deep: #0E3A63;
+      --blue-royal: #1E6BB8;
+      --blue-sky: #2885C7;
+      --blue-ice: #3B9EE0;
+      --blue-indigo: #335FA8;
+      --text: #E8F3FC;
+      --muted: #8FAEC9;
+      --border: #223D59;
+      --input: #0D1B2A;
+      --danger-bg: #3D191E;
+      --danger-fg: #FF8A98;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      border-left: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .logo { font-size: 20px; font-weight: 800; color: var(--primary); padding: 6px 8px 14px; }
+    .nav-title { font-size: 12px; color: var(--muted); font-weight: 700; padding: 4px 10px; }
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: right;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--active-nav); color: var(--primary); }
+    .nav-btn:hover { background: var(--soft); }
+    .side-spacer { flex: 1; }
+
+    .main { flex: 1; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-right, .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .page-title { font-size: 18px; font-weight: 800; margin-left: 8px; }
+    .doc-badge { background: var(--soft); color: var(--primary); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+
+    input, select, textarea {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    textarea { resize: vertical; width: 100%; }
+
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--blue-royal);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .privacy-note {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .privacy-note strong { color: var(--primary); }
+
+    .page { display: none; flex-direction: column; gap: 12px; }
+    .page.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--primary); margin: 0 0 10px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi-card { border-radius: 12px; padding: 14px 16px; color: #FFFFFF; box-shadow: 0 4px 12px rgba(15, 92, 158, 0.12); }
+    .kpi-card.b1 { background: var(--blue-ice); }
+    .kpi-card.b2 { background: var(--blue-royal); }
+    .kpi-card.b3 { background: var(--blue-sky); }
+    .kpi-card.b4 { background: var(--blue-deep); }
+    .kpi-label { font-size: 13px; font-weight: 700; opacity: 0.96; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    .two-col { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+    .vitals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .vital-box { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .vital-lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .vital-num { font-size: 18px; font-weight: 800; color: var(--blue-royal); margin-top: 4px; }
+
+    .path-box { border-radius: 10px; padding: 10px 12px; color: #FFFFFF; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .path-sky { background: var(--blue-sky); }
+    .path-deep { background: var(--blue-deep); margin-bottom: 0; }
+
+    .allergy-box { padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+    .allergy-warn { background: var(--danger-bg); color: var(--danger-fg); }
+    .allergy-safe { background: var(--soft); color: var(--primary); border: 1px solid var(--border); }
+
+    .clinic-layout { display: grid; grid-template-columns: 1fr 350px; gap: 12px; }
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #FFFFFF;
+    }
+    .btn-primary { background: var(--blue-royal); }
+    .btn-teal { background: var(--blue-sky); }
+    .btn-muted { background: var(--muted); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .soap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .soap-cell { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .soap-cell label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; color: var(--primary); }
+    .inline-fields { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+
+    .chat-box {
+      height: 220px;
+      overflow-y: auto;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      white-space: pre-line;
+      margin-bottom: 8px;
+    }
+    .alert-item {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .pharm-card { margin-bottom: 10px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 28, 46, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 420px; max-width: 92vw; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .form-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .form-row label { font-size: 13px; font-weight: 700; width: 120px; }
+    .form-row input { flex: 1; }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .clinic-layout, .soap-grid { grid-template-columns: 1fr; }
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-left: 0; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">✦ Shifa Flow AI</div>
+    <div class="nav-title">القائمة الرئيسية</div>
+    <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')">🏠 لوحة التحكم</button>
+    <button class="nav-btn" data-page="clinic" onclick="showPage('clinic')">🩺 العيادة وSOAP</button>
+    <button class="nav-btn" data-page="pharmacy" onclick="showPage('pharmacy')">💊 الصيدلية</button>
+    <button class="nav-btn" data-page="nursing" onclick="showPage('nursing')">📋 التمريض والمناوبة</button>
+
+    <button class="nav-btn" style="margin-top:12px; background:var(--soft); color:var(--primary);" onclick="openNewPatientModal()">➕ مريض جديد</button>
+    <button class="nav-btn" style="background:var(--soft); color:var(--muted);" onclick="clearSessionAndDemo()">🗑️ مسح بيانات الجلسة</button>
+    <div class="side-spacer"></div>
+    <button class="nav-btn" id="themeBtn" style="background:var(--soft);" onclick="toggleTheme()">🌙 الوضع الليلي</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-right">
+        <span class="page-title" id="pageTitle">لوحة التحكم</span>
+        <label for="searchInput" style="font-size:13px; font-weight:700; color:var(--muted);">🔍 بحث:</label>
+        <input id="searchInput" type="text" placeholder="اسم أو رقم ملف..." oninput="filterPatients()" />
+      </div>
+      <div class="topbar-left">
+        <label for="patientSelect" style="font-size:13px; font-weight:700;">المريض:</label>
+        <select id="patientSelect" onchange="onSelectPatient()"></select>
+        <span class="doc-badge">👩‍⚕️ د. شفاء • العيادة</span>
+      </div>
+    </header>
+
+    <div class="status-strip" id="statusStrip">جاري تحميل بيانات المرضى...</div>
+
+    <div class="privacy-note">
+      <span>🔒 <strong>تنبيه الخصوصية:</strong> نسخة تجريبية تُحفظ بياناتها محلياً في المتصفح (لا تُدخل بيانات مرضى حقيقية)، وتبقى مخرجات الذكاء الاصطناعي مسودة بانتظار اعتماد الطبيب.</span>
+      <span>الاعتماد النهائي: <strong>بيد الطبيب المختص</strong></span>
+    </div>
+
+    <section class="page active" id="page-dashboard">
+      <div class="card" style="padding:10px 14px;">
+        <strong>مرحباً بكِ في لوحة المتابعة السريرية — Shifa Flow AI</strong>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card b1">
+          <div class="kpi-label">👥 إجمالي المرضى</div>
+          <div class="kpi-val" id="kpiPatients">0</div>
+        </div>
+        <div class="kpi-card b2">
+          <div class="kpi-label">💊 وصفات الصيدلية</div>
+          <div class="kpi-val" id="kpiOrders">0</div>
+        </div>
+        <div class="kpi-card b3">
+          <div class="kpi-label">🔔 التنبيهات النشطة</div>
+          <div class="kpi-val" id="kpiAlerts">0</div>
+        </div>
+        <div class="kpi-card b4">
+          <div class="kpi-label">🩺 حالة الجلسة</div>
+          <div class="kpi-val" id="kpiSession">نشطة</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 class="card-title">💓 العلامات الحيوية للمريض النشط</h3>
+          <div class="vitals-grid">
+            <div class="vital-box">
+              <div class="vital-lbl">ضغط الدم (mmHg)</div>
+              <div class="vital-num" id="vitalBp">--/--</div>
+            </div>
+            <div class="vital-box">
+              <div class="vital-lbl">سكر الدم (mmol/L)</div>
+              <div class="vital-num" id="vitalSugar">--</div>
+            </div>
+            <div class="vital-box">
+              <div class="vital-lbl">الحرارة (°C)</div>
+              <div class="vital-num" id="vitalTemp">37.0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">🗓️ مسار العيادة والتحويل المرجعي</h3>
+          <div class="path-box path-sky" id="pathActive">العيادة العامة والفرز السريري</div>
+          <div class="path-box path-deep" id="pathReferral">التحويل المرجعي: لا يوجد تحويل</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 class="card-title">🛡️ فحص الحساسية والملخص السريري</h3>
+          <div class="allergy-box allergy-safe" id="allergyBanner">حالة الحساسية: جاري التحقق...</div>
+          <div id="summaryText" style="font-size:13px; line-height:1.7;"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">📈 متابعة قراءات السكر والضغط الانقباضي</h3>
+          <canvas id="vitalsChart" width="420" height="160" style="width:100%; height:160px; background:var(--input); border-radius:8px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-clinic">
+      <div class="clinic-layout">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <h3 class="card-title">🎙️ إدخال الجلسة والشكوى السريرية</h3>
+            <div id="voiceStatus" style="background:var(--soft); padding:7px 10px; border-radius:8px; font-weight:700; font-size:13px; color:var(--primary);">
+              ⚪ جاهز لإدخال الشكوى والقياسات الحيوية
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="setVoice(true)">▶️ بدء الاستماع</button>
+              <button class="btn btn-muted" onclick="setVoice(false)">⏹️ إيقاف</button>
+              <button class="btn btn-teal" onclick="fillSample()">✨ مثال عُماني</button>
+            </div>
+            <textarea id="transcriptInput" rows="3" placeholder="اكتبي شكوى المريض هنا..."></textarea>
+
+            <div class="inline-fields">
+              <label>الضغط:</label>
+              <input id="bpInput" type="text" style="width:110px;" />
+              <label>السكر:</label>
+              <input id="sugarInput" type="text" style="width:90px;" />
+              <label>الحرارة:</label>
+              <input id="tempInput" type="text" value="37.0" style="width:80px;" oninput="renderDashboard()" />
+            </div>
+
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="generateSoap()">📝 توليد مسودة SOAP المقترحة</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">📄 مسودة SOAP السريرية</h3>
+            <div class="soap-grid">
+              <div class="soap-cell">
+                <label>S — الشكوى والتاريخ</label>
+                <textarea id="soapS" rows="2"></textarea>
+              </div>
+              <div class="soap-cell">
+                <label>O — العلامات والقياسات</label>
+                <textarea id="soapO" rows="2"></textarea>
+              </div>
+              <div class="soap-cell">
+                <label>A — التقييم المقترح</label>
+                <input id="soapA" type="text" style="width:100%;" />
+              </div>
+              <div class="soap-cell">
+                <label>P — الخطة المقترحة</label>
+                <input id="soapP" type="text" style="width:100%;" />
+              </div>
+            </div>
+
+            <div class="inline-fields">
+              <label>التحويل:</label>
+              <select id="refHospital">
+                <option>لا يوجد تحويل</option>
+                <option>المستشفى السلطاني — مسقط</option>
+                <option>مستشفى خولة — مسقط</option>
+                <option>مستشفى نزوى — الداخلية</option>
+                <option>مستشفى السلطان قابوس — ظفار</option>
+              </select>
+              <label>السبب:</label>
+              <input id="refReason" type="text" style="flex:1; min-width:160px;" />
+            </div>
+
+            <div class="inline-fields">
+              <label>💊 الدواء:</label>
+              <input id="medInput" type="text" style="width:180px;" placeholder="مثال: Metformin" />
+              <label>الجرعة:</label>
+              <input id="dosageInput" type="text" style="flex:1; min-width:160px;" placeholder="مثال: 500mg مرتين يومياً" />
+            </div>
+
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-teal" style="flex:1;" onclick="approvePrescription()">✅ اعتماد الطبيب وإرسال الوصفة للصيدلية</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">💬 مساعد المريض والعيادة</h3>
+          <div class="chat-box" id="chatBox"></div>
+          <div style="display:flex; gap:6px;">
+            <input id="chatInput" type="text" style="flex:1;" placeholder="اسألي عن الحساسية أو الجرعة..." onkeydown="if(event.key==='Enter') sendChat()" />
+            <button class="btn btn-teal" onclick="sendChat()">إرسال</button>
+          </div>
+          <div style="margin-top:6px;">
+            <button class="btn btn-muted" style="padding:4px 8px; font-size:11px;" onclick="resetApiKey()">🔑 تغيير مفتاح API</button>
+          </div>
+
+          <h3 class="card-title" style="margin-top:14px;">🔔 التنبيهات المقترحة</h3>
+          <div id="alertsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-pharmacy">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="card-title" style="margin:0;">💊 شاشة الصيدلية الفورية</h3>
+        <button class="btn btn-teal" onclick="renderPharmacy()">🔄 تحديث</button>
+      </div>
+      <div id="pharmacyList"></div>
+    </section>
+
+    <section class="page" id="page-nursing">
+      <div class="card">
+        <h3 class="card-title">📋 مهام التمريض وتسليم المناوبة</h3>
+        <textarea id="nursingInput" rows="10" placeholder="اكتبي مهام التمريض وملاحظات تسليم المناوبة..."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-teal" onclick="saveNursing()">💾 حفظ مهام التمريض</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="newPatientModal">
+    <div class="modal-card">
+      <h3 class="card-title">➕ إدخال مريض جديد</h3>
+      <div class="form-row"><label>رقم الملف:</label><input id="npFile" value="OM-1006" /></div>
+      <div class="form-row"><label>الاسم الكامل:</label><input id="npName" placeholder="مثال: سالم العامري" /></div>
+      <div class="form-row"><label>العمر:</label><input id="npAge" value="35" /></div>
+      <div class="form-row"><label>الجنس:</label><input id="npGender" value="ذكر" /></div>
+      <div class="form-row"><label>الولاية:</label><input id="npWilayat" value="مسقط" /></div>
+      <div class="form-row"><label>الأمراض المزمنة:</label><input id="npChronic" value="لا يوجد" /></div>
+      <div class="form-row"><label>الحساسية:</label><input id="npAllergy" value="لا يوجد" /></div>
+      <div class="form-row"><label>الضغط (mmHg):</label><input id="npBp" value="120/80" /></div>
+      <div class="form-row"><label>السكر (mmol/L):</label><input id="npSugar" value="5.5" /></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-muted" onclick="closeNewPatientModal()">إلغاء</button>
+        <button class="btn btn-teal" onclick="saveNewPatient()">💾 حفظ المريض</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shifa_flow_state_v1";
+    const API_KEY_STORAGE = "shifa_openai_api_key";
+
+    const DEFAULT_STATE = {
+      patients: [
+        {
+          file_no: "OM-1001",
+          full_name: "أحمد البلوشي",
+          age: 46,
+          gender: "ذكر",
+          wilayat: "صحار",
+          chronic_conditions: "السكري من النوع الثاني، ارتفاع ضغط الدم",
+          allergies: "بنسلين",
+          last_bp: "148/92",
+          last_sugar_mmol: 9.4,
+          transcript: "",
+          soap_s: "",
+          soap_o: "",
+          soap_a: "",
+          soap_p: "",
+          nursing_tasks: "قياس الضغط والسكر كل 4 ساعات ومراقبة أي دوخة.",
+          referral_hospital: "لا يوجد تحويل",
+          referral_reason: "",
+          approval_status: "مسودة / قيد المراجعة"
+        },
+        {
+          file_no: "OM-1002",
+          full_name: "مريم الحارثية",
+          age: 32,
+          gender: "أنثى",
+          wilayat: "نزوى",
+          chronic_conditions: "الربو",
+          allergies: "لا يوجد",
+          last_bp: "118/76",
+          last_sugar_mmol: 5.2,
+          transcript: "",
+          soap_s: "",
+          soap_o: "",
+          soap_a: "",
+          soap_p: "",
+          nursing_tasks: "تقييم التنفس ومتابعة استجابة المريضة.",
+          referral_hospital: "لا يوجد تحويل",
+          referral_reason: "",
+          approval_status: "مسودة / قيد المراجعة"
+        }
+      ],
+      alerts: [
+        { id: 1, file_no: "OM-1001", title: "تنبيه حساسية", message: "المريض مسجل لديه حساسية من البنسلين.", state: "مقبول" }
+      ],
+      orders: [],
+      selectedFileNo: "OM-1001",
+      activePage: "dashboard",
+      dark: false
+    };
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...cloneDefaultState(),
+          ...parsed,
+          patients: Array.isArray(parsed.patients) && parsed.patients.length ? parsed.patients : DEFAULT_STATE.patients,
+          alerts: Array.isArray(parsed.alerts) ? parsed.alerts : DEFAULT_STATE.alerts,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      } catch {
+        return cloneDefaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getApiKey() {
+      let key = "";
+      try {
+        key = sessionStorage.getItem(API_KEY_STORAGE) || "";
+      } catch {}
+      if (!key) {
+        const entered = window.prompt("أدخلي مفتاح OpenAI API للجلسة الحالية:");
+        if (!entered || !entered.trim()) return null;
+        key = entered.trim();
+        try {
+          sessionStorage.setItem(API_KEY_STORAGE, key);
+        } catch {}
+      }
+      return key;
+    }
+
+    function resetApiKey() {
+      try {
+        sessionStorage.removeItem(API_KEY_STORAGE);
+      } catch {}
+      alert("تم مسح مفتاح الجلسة؛ سيُطلب منكِ إدخاله عند الاستخدام التالي.");
+    }
+
+    function clearSessionAndDemo() {
+      if (!confirm("هل تريدين مسح بيانات الجلسة ومفتاح API وإعادة البيانات التجريبية؟")) return;
+      try {
+        sessionStorage.removeItem(API_KEY_STORAGE);
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      state = cloneDefaultState();
+      document.getElementById("chatBox").textContent = "";
+      populatePatientsDropdown();
+      onSelectPatient();
+      applyTheme();
+      showPage("dashboard");
+      alert("تم مسح بيانات الجلسة وإعادة ضبط الحالة التجريبية.");
+    }
+
+    function getCurrentPatient() {
+      return state.patients.find(p => p.file_no === state.selectedFileNo) || state.patients[0] || null;
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", !!state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+      renderChart();
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      saveState();
+      applyTheme();
+      renderDashboard();
+      renderAlerts();
+      renderPharmacy();
+    }
+
+    function showPage(pageId) {
+      state.activePage = pageId;
+      saveState();
+      const titles = {
+        dashboard: "لوحة التحكم",
+        clinic: "العيادة ونموذج SOAP",
+        pharmacy: "الصيدلية الفورية",
+        nursing: "التمريض والمناوبة"
+      };
+      document.getElementById("pageTitle").textContent = titles[pageId] || "لوحة التحكم";
+      document.querySelectorAll(".nav-btn[data-page]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === pageId);
+      });
+      document.querySelectorAll(".page").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "page-" + pageId);
+      });
+      renderDashboard();
+      renderPharmacy();
+    }
+
+    function populatePatientsDropdown(filteredList = null) {
+      const sel = document.getElementById("patientSelect");
+      const list = filteredList && filteredList.length ? filteredList : state.patients;
+      sel.innerHTML = "";
+      list.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.file_no;
+        opt.textContent = `${p.file_no} — ${p.full_name} (${p.wilayat})`;
+        sel.appendChild(opt);
+      });
+      if (list.some(p => p.file_no === state.selectedFileNo)) {
+        sel.value = state.selectedFileNo;
+      } else if (list[0]) {
+        state.selectedFileNo = list[0].file_no;
+        sel.value = list[0].file_no;
+      }
+    }
+
+    function filterPatients() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const matches = q
+        ? state.patients.filter(p => `${p.file_no} ${p.full_name} ${p.wilayat}`.toLowerCase().includes(q))
+        : state.patients;
+      populatePatientsDropdown(matches);
+      if (matches.length && !matches.some(p => p.file_no === state.selectedFileNo)) {
+        state.selectedFileNo = matches[0].file_no;
+        onSelectPatient();
+      }
+    }
+
+    function onSelectPatient() {
+      const selVal = document.getElementById("patientSelect").value;
+      if (selVal) state.selectedFileNo = selVal;
+      saveState();
+      const p = getCurrentPatient();
+      if (!p) return;
+
+      document.getElementById("statusStrip").textContent =
+        `الملف النشط: ${p.file_no} | ${p.full_name} (${p.wilayat}) | المزمن: ${p.chronic_conditions} | الحساسية: ${p.allergies} | الضغط: ${p.last_bp} | السكر: ${p.last_sugar_mmol} mmol/L`;
+
+      document.getElementById("bpInput").value = p.last_bp || "";
+      document.getElementById("sugarInput").value = p.last_sugar_mmol ?? "";
+      document.getElementById("transcriptInput").value = p.transcript || "";
+      document.getElementById("soapS").value = p.soap_s || "";
+      document.getElementById("soapO").value = p.soap_o || "";
+      document.getElementById("soapA").value = p.soap_a || "";
+      document.getElementById("soapP").value = p.soap_p || "";
+      document.getElementById("nursingInput").value = p.nursing_tasks || "";
+      document.getElementById("refHospital").value = p.referral_hospital || "لا يوجد تحويل";
+      document.getElementById("refReason").value = p.referral_reason || "";
+
+      renderDashboard();
+      renderAlerts();
+    }
+
+    function renderDashboard() {
+      const p = getCurrentPatient();
+      const activeAlerts = state.alerts.filter(a => a.state !== "مُخفى");
+      document.getElementById("kpiPatients").textContent = String(state.patients.length);
+      document.getElementById("kpiOrders").textContent = String(state.orders.length);
+      document.getElementById("kpiAlerts").textContent = String(activeAlerts.length);
+      document.getElementById("kpiSession").textContent = p ? "نشطة" : "جاهز";
+
+      if (!p) return;
+      document.getElementById("vitalBp").textContent = p.last_bp || "--/--";
+      document.getElementById("vitalSugar").textContent = String(p.last_sugar_mmol ?? "--");
+      document.getElementById("vitalTemp").textContent = document.getElementById("tempInput").value.trim() || "37.0";
+
+      const ref = p.referral_hospital || "لا يوجد تحويل";
+      document.getElementById("pathActive").textContent = `الملف النشط: ${p.file_no} — ${p.full_name} (${p.wilayat})`;
+      document.getElementById("pathReferral").textContent = `التحويل المرجعي: ${ref}`;
+
+      const banner = document.getElementById("allergyBanner");
+      const hasAllergy = p.allergies && p.allergies.trim() !== "لا يوجد";
+      banner.className = "allergy-box " + (hasAllergy ? "allergy-warn" : "allergy-safe");
+      banner.textContent = hasAllergy ? `⚠️ حساسية مسجلة: ${p.allergies}` : "✅ لا توجد حساسية دوائية مسجلة";
+
+      document.getElementById("summaryText").textContent =
+        `الاسم: ${p.full_name} | رقم الملف: ${p.file_no} | الولاية: ${p.wilayat}\n` +
+        `الأمراض المزمنة: ${p.chronic_conditions}\n` +
+        `الحساسية: ${p.allergies}\n` +
+        `حالة الاعتماد: ${p.approval_status || "مسودة / قيد المراجعة"}\n` +
+        `التحويل المرجعي: ${ref}`;
+
+      renderChart();
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById("vitalsChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const p = getCurrentPatient();
+      const sugarNow = Number(document.getElementById("sugarInput")?.value || p?.last_sugar_mmol || 7.0) || 7.0;
+      const bpMatch = String(document.getElementById("bpInput")?.value || p?.last_bp || "120/80").match(/\d{2,3}/);
+      const sysNow = bpMatch ? Number(bpMatch[0]) : 120;
+
+      const sVals = [Math.max(3.5, +(sugarNow - 1).toFixed(1)), Math.max(3.5, +(sugarNow + 0.5).toFixed(1)), +sugarNow.toFixed(1)];
+      const bVals = [Math.max(4, +((sysNow - 8) / 10).toFixed(1)), Math.max(4, +((sysNow + 4) / 10).toFixed(1)), +(sysNow / 10).toFixed(1)];
+
+      const padX = 36, padY = 26;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+
+      const isDark = document.body.classList.contains("dark");
+      ctx.strokeStyle = isDark ? "#223D59" : "#D0E3F5";
+      for (let i = 0; i < 4; i++) {
+        const y = padY + (plotH / 3) * i;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(w - padX, y);
+        ctx.stroke();
+      }
+
+      function plotLine(vals, color) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+        const pts = vals.map((v, idx) => ({
+          x: padX + (plotW / 2) * idx,
+          y: padY + plotH - Math.min(1, Math.max(0, v / 20)) * plotH,
+          v
+        }));
+        ctx.beginPath();
+        pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+        ctx.stroke();
+        pts.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 11px Arial";
+          ctx.fillText(String(pt.v), pt.x - 10, pt.y - 7);
+        });
+      }
+
+      plotLine(sVals, isDark ? "#3B9EE0" : "#2589BD");
+      plotLine(bVals, isDark ? "#58B4FF" : "#0F5C9E");
+
+      ctx.fillStyle = isDark ? "#8FAEC9" : "#55738E";
+      ctx.font = "11px Arial";
+      ["قراءة ١", "قراءة ٢", "الحالية"].forEach((lbl, idx) => {
+        ctx.fillText(lbl, padX + (plotW / 2) * idx - 18, h - 6);
+      });
+    }
+
+    function setVoice(listening) {
+      document.getElementById("voiceStatus").textContent = listening
+        ? "🔴 جارٍ الاستماع للمحادثة (باللهجة العُمانية / الإنجليزية)..."
+        : "⚪ تم إيقاف الاستماع — راجعي النص ثم ولّدي المسودة";
+    }
+
+    function fillSample() {
+      document.getElementById("transcriptInput").value =
+        "أحس بدوخة ولوعة من أمس وعندي عوار خفيف في الصدر والسكر مرتفع اليوم";
+    }
+
+    async function generateSoap() {
+      setVoice(false);
+      const p = getCurrentPatient();
+      if (!p) return;
+
+      const apiKey = getApiKey();
+      if (!apiKey) return;
+
+      const transcript = document.getElementById("transcriptInput").value.trim() || "متابعة دورية";
+      const bp = document.getElementById("bpInput").value.trim() || p.last_bp || "120/80";
+      const sugar = document.getElementById("sugarInput").value.trim() || String(p.last_sugar_mmol || "5.5");
+      const temp = document.getElementById("tempInput").value.trim() || "37.0";
+
+      const statusEl = document.getElementById("voiceStatus");
+      statusEl.textContent = "⏳ جارٍ توليد مسودة SOAP عبر الذكاء الاصطناعي...";
+
+      const promptText = `
+بيانات سريرية مجهولة الاسم (للمساعدة في صياغة المسودة):
+- الرمز: ${p.file_no} | العمر: ${p.age} | الجنس: ${p.gender} | الولاية: ${p.wilayat}
+- الأمراض المزمنة: ${p.chronic_conditions}
+- الحساسية المسجلة: ${p.allergies}
+- شكوى المريض: ${transcript}
+- القياسات الحيوية: الضغط ${bp} mmHg، السكر ${sugar} mmol/L، الحرارة ${temp} °C
+
+أرجع النتيجة بصيغة JSON فقط بدون أي نص إضافي وبالمفاتيح التالية:
+{
+  "soap_s": "ملخص الشكوى والتاريخ المرضي بالعربية",
+  "soap_o": "ملخص العلامات الحيوية والفحص الموضوعي بالعربية",
+  "soap_a": "التقييم السريري المبدئي بالعربية",
+  "soap_p": "الخطة العلاجية والمتابعة المقترحة بالعربية",
+  "suggested_hospital": "اختر واحداً فقط من: لا يوجد تحويل | المستشفى السلطاني — مسقط | مستشفى خولة — مسقط | مستشفى نزوى — الداخلية | مستشفى السلطان قابوس — ظفار",
+  "referral_reason": "سبب التحويل إن وجد أو نص فارغ",
+  "alert_title": "عنوان تنبيه سريري أو دوائي مهم إن وجد أو نص فارغ",
+  "alert_message": "تفاصيل التنبيه السريري أو الحساسية إن وجد أو نص فارغ"
+}`;
+
+      try {
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "gpt-4.1-mini",
+            response_format: { type: "json_object" },
+            messages: [
+              {
+                role: "system",
+                content: "أنت مساعد توثيق سريري للأطباء في سلطنة عُمان. تفهم اللهجة العُمانية وتصوغ مسودة SOAP طبية دقيقة باللغة العربية مع مراعاة الحساسية الدوائية."
+              },
+              { role: "user", content: promptText }
+            ],
+            temperature: 0.3
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          if (response.status === 401) resetApiKey();
+          throw new Error(data?.error?.message || "فشل الاتصال بـ OpenAI API");
+        }
+
+        const result = JSON.parse(data.choices[0].message.content);
+
+        p.transcript = transcript;
+        p.last_bp = bp;
+        p.last_sugar_mmol = Number(sugar) || p.last_sugar_mmol;
+        p.soap_s = result.soap_s || "";
+        p.soap_o = result.soap_o || "";
+        p.soap_a = result.soap_a || "";
+        p.soap_p = result.soap_p || "";
+        p.referral_hospital = result.suggested_hospital || "لا يوجد تحويل";
+        p.referral_reason = result.referral_reason || "";
+        p.approval_status = "مسودة ذكية / قيد مراجعة الطبيب";
+
+        if (result.alert_title && result.alert_message) {
+          state.alerts.unshift({
+            id: Date.now(),
+            file_no: p.file_no,
+            title: result.alert_title,
+            message: result.alert_message,
+            state: "مقترح"
+          });
+        }
+
+        saveState();
+        onSelectPatient();
+        renderAlerts();
+        statusEl.textContent = "✅ تم توليد مسودة SOAP الذكية بنجاح";
+      } catch (err) {
+        statusEl.textContent = "⚠️ تعذر التوليد: " + err.message;
+      }
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const msg = inp.value.trim();
+      if (!msg) return;
+
+      const apiKey = getApiKey();
+      if (!apiKey) return;
+
+      inp.value = "";
+      const p = getCurrentPatient();
+      const box = document.getElementById("chatBox");
+      const pendingLine = `أنتِ: ${msg}\nمساعد شفاء: جارٍ التفكير...\n`;
+      box.textContent += pendingLine;
+      box.scrollTop = box.scrollHeight;
+
+      const patientContext = p
+        ? `الرمز: ${p.file_no}، العمر: ${p.age}، الولاية: ${p.wilayat}، الأمراض المزمنة: ${p.chronic_conditions}، الحساسية: ${p.allergies}، الضغط: ${p.last_bp}، السكر: ${p.last_sugar_mmol} mmol/L.`
+        : "لا يوجد سياق محدد حالياً.";
+
+      try {
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "gpt-4.1-mini",
+            messages: [
+              {
+                role: "system",
+                content: `أنت مساعد طبي ذكي لمنصة Shifa Flow AI في سلطنة عُمان. أجب بالعربية بوضوح واختصار مع مراعاة سلامة المريض والحساسية الدوائية. بيانات السياق: ${patientContext}`
+              },
+              { role: "user", content: msg }
+            ],
+            temperature: 0.4
+          })
+        });
+
+        const data = await response.json();
+        box.textContent = box.textContent.replace(pendingLine, "");
+
+        if (!response.ok) {
+          if (response.status === 401) resetApiKey();
+          const errMsg = data?.error?.message || "تعذر الاتصال بخدمة OpenAI.";
+          box.textContent += `أنتِ: ${msg}\nمساعد شفاء (خطأ): ${errMsg}\n----------------------------\n`;
+        } else {
+          const reply = data.choices?.[0]?.message?.content?.trim() || "لم يصل رد.";
+          box.textContent += `أنتِ: ${msg}\nمساعد شفاء: ${reply}\n----------------------------\n`;
+        }
+      } catch {
+        box.textContent = box.textContent.replace(pendingLine, "");
+        box.textContent += `أنتِ: ${msg}\nمساعد شفاء (خطأ اتصال): تأكدي من اتصال الإنترنت أو صلاحية المفتاح.\n----------------------------\n`;
+      }
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function approvePrescription() {
+      const p = getCurrentPatient();
+      if (!p) return;
+      const med = document.getElementById("medInput").value.trim();
+      const dosage = document.getElementById("dosageInput").value.trim() || "حسب إرشادات الطبيب";
+      if (!med) {
+        alert("يرجى إدخال اسم الدواء قبل الإرسال للصيدلية.");
+        return;
+      }
+
+      p.last_bp = document.getElementById("bpInput").value.trim() || p.last_bp;
+      p.last_sugar_mmol = Number(document.getElementById("sugarInput").value.trim()) || p.last_sugar_mmol;
+      p.soap_s = document.getElementById("soapS").value.trim();
+      p.soap_o = document.getElementById("soapO").value.trim();
+      p.soap_a = document.getElementById("soapA").value.trim();
+      p.soap_p = document.getElementById("soapP").value.trim();
+      p.referral_hospital = document.getElementById("refHospital").value;
+      p.referral_reason = document.getElementById("refReason").value.trim();
+      p.approval_status = "معتمد من الطبيب";
+
+      state.orders.unshift({
+        id: Date.now(),
+        file_no: p.file_no,
+        patient_name: p.full_name,
+        medication: med,
+        dosage,
+        guide: `إرشاد المريض (${p.full_name}): التزم بتناول ${med} (${dosage}) حسب تعليمات الطبيب وراجع الصيدلي عند أي استفسار.`,
+        status: "قيد التحضير"
+      });
+
+      document.getElementById("medInput").value = "";
+      document.getElementById("dosageInput").value = "";
+      saveState();
+      onSelectPatient();
+      renderPharmacy();
+      alert("تم اعتماد التقرير وإرسال الوصفة إلى الصيدلية.");
+    }
+
+    function saveNursing() {
+      const p = getCurrentPatient();
+      if (!p) return;
+      p.nursing_tasks = document.getElementById("nursingInput").value.trim();
+      saveState();
+      alert("تم حفظ مهام التمريض.");
+    }
+
+    function renderAlerts() {
+      const p = getCurrentPatient();
+      const holder = document.getElementById("alertsList");
+      holder.innerHTML = "";
+      if (!p) return;
+
+      const list = state.alerts.filter(a => a.file_no === p.file_no && a.state !== "مُخفى").slice(0, 4);
+      list.forEach(a => {
+        const div = document.createElement("div");
+        div.className = "alert-item";
+        div.innerHTML = `
+          <div><strong>• ${a.title}</strong> [${a.state}]: ${a.message}</div>
+          <div style="display:flex; gap:4px; margin-top:6px;">
+            <button class="btn btn-teal" style="padding:3px 8px; font-size:11px;" onclick="setAlertState(${a.id}, 'مقبول')">مقبول</button>
+            <button class="btn btn-muted" style="padding:3px 8px; font-size:11px;" onclick="setAlertState(${a.id}, 'مؤجل')">مؤجل</button>
+            <button class="btn btn-muted" style="padding:3px 8px; font-size:11px;" onclick="setAlertState(${a.id}, 'مُخفى')">مُخفى</button>
+          </div>
+        `;
+        holder.appendChild(div);
+      });
+      renderDashboard();
+    }
+
+    function setAlertState(id, newState) {
+      const item = state.alerts.find(a => a.id === id);
+      if (item) item.state = newState;
+      saveState();
+      renderAlerts();
+    }
+
+    function renderPharmacy() {
+      const holder = document.getElementById("pharmacyList");
+      holder.innerHTML = "";
+      if (!state.orders.length) {
+        holder.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">لا توجد وصفات مرسلة للصيدلية بعد.</div>`;
+        renderDashboard();
+        return;
+      }
+
+      state.orders.forEach(o => {
+        const card = document.createElement("div");
+        card.className = "card pharm-card";
+        card.innerHTML = `
+          <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">
+            ملف: ${o.file_no} | المريض: ${o.patient_name} | الحالة: ${o.status}
+          </div>
+          <div style="font-size:13px; margin-bottom:8px;">
+            <strong>الدواء:</strong> ${o.medication} | <strong>الجرعة:</strong> ${o.dosage}<br/>
+            <span>${o.guide}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-teal" onclick="setOrderStatus(${o.id}, 'قيد التحضير')">تحديث إلى: قيد التحضير</button>
+            <button class="btn btn-primary" onclick="setOrderStatus(${o.id}, 'تم الصرف')">تحديث إلى: تم الصرف</button>
+          </div>
+        `;
+        holder.appendChild(card);
+      });
+      renderDashboard();
+    }
+
+    function setOrderStatus(id, status) {
+      const order = state.orders.find(o => o.id === id);
+      if (order) order.status = status;
+      saveState();
+      renderPharmacy();
+    }
+
+    function openNewPatientModal() {
+      document.getElementById("newPatientModal").classList.add("open");
+    }
+
+    function closeNewPatientModal() {
+      document.getElementById("newPatientModal").classList.remove("open");
+    }
+
+    function saveNewPatient() {
+      const file_no = document.getElementById("npFile").value.trim();
+      const full_name = document.getElementById("npName").value.trim();
+      if (!file_no || !full_name) {
+        alert("يرجى إدخال رقم الملف والاسم الكامل.");
+        return;
+      }
+
+      const newPt = {
+        file_no,
+        full_name,
+        age: Number(document.getElementById("npAge").value.trim()) || 30,
+        gender: document.getElementById("npGender").value.trim() || "أنثى",
+        wilayat: document.getElementById("npWilayat").value.trim() || "مسقط",
+        chronic_conditions: document.getElementById("npChronic").value.trim() || "لا يوجد",
+        allergies: document.getElementById("npAllergy").value.trim() || "لا يوجد",
+        last_bp: document.getElementById("npBp").value.trim() || "120/80",
+        last_sugar_mmol: Number(document.getElementById("npSugar").value.trim()) || 5.5,
+        transcript: "",
+        soap_s: "",
+        soap_o: "",
+        soap_a: "",
+        soap_p: "",
+        nursing_tasks: "",
+        referral_hospital: "لا يوجد تحويل",
+        referral_reason: "",
+        approval_status: "مسودة / قيد المراجعة"
+      };
+
+      const idx = state.patients.findIndex(p => p.file_no === file_no);
+      if (idx >= 0) state.patients[idx] = newPt;
+      else state.patients.push(newPt);
+
+      state.selectedFileNo = file_no;
+      saveState();
+      closeNewPatientModal();
+      populatePatientsDropdown();
+      onSelectPatient();
+    }
+
+    populatePatientsDropdown();
+    onSelectPatient();
+    applyTheme();
+    showPage(state.activePage || "dashboard");
+  </script>
+</body>
+</html>
